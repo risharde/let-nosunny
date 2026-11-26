@@ -160,7 +160,9 @@ $(document).ready(function (){
                             !href.includes('/profile') &&
                             !href.includes('#Comment') &&
                             !href.includes('Comment_') &&
-                            !href.includes('aff=')
+                            !href.includes('aff=') &&
+                            !href.includes('affid=') &&
+                            !href.includes('affiliate=')
                         ) 
                         {
                             content_html += '<li><a href="' + href + '" target="_blank">' + text + '</a></li>';
