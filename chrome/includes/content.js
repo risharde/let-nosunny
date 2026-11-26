@@ -160,6 +160,7 @@ $(document).ready(function (){
                             !href.includes('/profile') &&
                             !href.includes('#Comment') &&
                             !href.includes('Comment_') &&
+                            !href.includes('a=') &&
                             !href.includes('aff=') &&
                             !href.includes('affid=') &&
                             !href.includes('affiliate=')
@@ -195,12 +196,13 @@ $(document).ready(function (){
         var href = $(this).attr('href');
         var text = $(this).text().trim();
         if (
-                            !href.includes('/profile') &&
-                            !href.includes('#Comment') &&
-                            !href.includes('Comment_') &&
-                            !href.includes('aff=') &&
-                            !href.includes('affid=') &&
-                            !href.includes('affiliate=')
+            !href.includes('/profile') &&
+            !href.includes('#Comment') &&
+            !href.includes('Comment_') &&
+            !href.includes('a=') &&
+            !href.includes('aff=') &&
+            !href.includes('affid=') &&
+            !href.includes('affiliate=')
         ) {
           content_html += '<li><a href="' + href + '" target="_blank">' + text + '</a></li>';
         }
