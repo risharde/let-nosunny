@@ -108,6 +108,11 @@ $(document).ready(function (){
                     console.log('Last page number: ' + last_page_number.textContent);
                     current_stream_links_page_no_last = parseInt(last_page_number.textContent);
                 }
+                if (current_stream_links_page_no_last - current_stream_links_page_no > 10) {
+                    notsunny_right_sidebar_setup();
+                    notsunny_right_sidebar("You need to be at most 10 pages before the last page for this to work. We don't want to hammer LET too hard.");
+                    return; // Stop further processing if too far from the last page
+                }
                 stream_links_page();
             }
         });
@@ -152,8 +157,10 @@ $(document).ready(function (){
                         var href = $(this).attr('href');
                         var text = $(this).text().trim();
                         if (
-                            !href.includes('/profile') && 
-                            !href.includes('#Comment')
+                            !href.includes('/profile') &&
+                            !href.includes('#Comment') &&
+                            !href.includes('Comment_') &&
+                            !href.includes('aff=')
                         ) 
                         {
                             content_html += '<li><a href="' + href + '" target="_blank">' + text + '</a></li>';
