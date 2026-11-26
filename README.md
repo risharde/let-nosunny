@@ -1,5 +1,10 @@
 <img src="chrome/images/icon-128.png" width="128"/>
 
+NEW FEATURES [2026]
+Stream links button - Extract links from a specific thread page on Lowendtalk and keep checking for newer content and extract from those pages as well.
+Extract links button - Extracts from a specific thread page on Lowendtalk.
+
+ORIGINAL FEATURES [PRE 2026]
 These chrome and firefox extensions simply removes anyone who thinks they're too sunny
 since they can be quite annoying.
 
