@@ -24,6 +24,7 @@ $(document).ready(function (){
         menu_html += '<button class="notsunny-button" id="notsunny-unblock-moron">😊 Unblock moron</button>';
         menu_html += '<span class="blocked_morons_count" style="color:#fff; margin-left:20px;">Blocked morons: ' + hidden_authors.length + '</span>';
         menu_html += '<button class="notsunny-button" style="margin-left: 20px;" id="notsunny-extract-links">Extract links</button>';
+        menu_html += '<button class="notsunny-button" style="margin-left: 20px;" id="notsunny-stream-links">Stream links</button>';
         menu_html += '</div>';
         $(page_container).prepend(menu_html);
     }
@@ -39,8 +40,145 @@ $(document).ready(function (){
     style += '  margin-right: 3px;';
     style += '  cursor: pointer;';
     style += '}';
+    style += `
+    #notsunny-right-sidebar {
+        position: fixed;
+        top: 50px;
+        right: 10px;
+        height: 80vh;
+        width: 300px;
+        padding: 20px;
+        z-index: 1000;
+        color: #fff;
+        overflow-y: auto;
+        border-left: 5px solid #6ad28b;
+        border-top: 5px solid #79eab2;
+        border-bottom: 5px solid #96efbb;
+        background-color: #60a96d;
+        border-radius: 20px;
+    }
+    #notsunny-right-sidebar a {
+        color: #fff200 !important;
+    }
+    `;
     style += '</style>';
     $('body').append(style);
+
+    $(document).on('click', '#notsunny-stream-links', function() {
+        notsunny_right_sidebar_setup();
+        // Your code to load the page and get the page number goes here
+        var url_slash_parts = window.location.href.split('/');
+        var last_url_slash_part = url_slash_parts[url_slash_parts.length - 1];
+        if (last_url_slash_part.startsWith('p')) {
+            current_stream_links_page_no = parseInt(last_url_slash_part.substring(1));
+            // Get the base URL without the page number
+            current_stream_links_base_url = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+        }
+        else {
+            current_stream_links_page_no = 1;
+            // Get the base URL without any page number
+            current_stream_links_base_url = window.location.href;
+        }
+
+        setInterval(stream_links, 10000); // 10 seconds
+        stream_links();
+    });
+
+    var current_stream_links_page_no = 1;
+    var current_stream_links_page_no_last = 0;
+    var current_stream_links_base_url = '';
+    
+    function stream_links() {
+
+
+        // Always check for the last page no
+        $.ajax({
+            url: window.location.href,
+            method: 'GET',
+            success: function(response) {
+                // Process the response to get the page number or any other data
+                // console.log('Page data:' + response);
+                var parser = new DOMParser();
+                var virtual_doc = parser.parseFromString(response, 'text/html');
+                var pager_number_container = virtual_doc.querySelector('#PagerAfter');
+                var pager_number_links = $(pager_number_container).find('a.LastPage');
+                var last_page_number = pager_number_links.last()[0];
+                var content_html = '';
+                if (last_page_number) {
+                    console.log('Last page number: ' + last_page_number.textContent);
+                    current_stream_links_page_no_last = parseInt(last_page_number.textContent);
+                }
+                stream_links_page();
+            }
+        });
+
+        
+    }
+
+    function stream_links_page() {
+        var last_page_checked = false;
+        // Your code to load the page and get the page number goes here
+        console.log('while ' + (current_stream_links_page_no + 1) + ' < ' + (current_stream_links_page_no_last + 1));
+        while ((current_stream_links_page_no + 1) < (current_stream_links_page_no_last + 2) || last_page_checked == false) {
+            // Cater for last page scenario
+            if (current_stream_links_page_no + 1 == current_stream_links_page_no_last + 2) {
+                current_stream_links_page_no = current_stream_links_page_no - 1;
+                $('.exlinks-' + current_stream_links_page_no).css('font-size', '20px').css('margin-bottom', '10px').text('🔄 Refreshing...').fadeOut(2000);
+            }
+
+            var url = current_stream_links_base_url + '/p' + current_stream_links_page_no;
+            console.log('Loading URL: ' + url);
+            $.ajax({
+                url: url,
+                method: 'GET',
+                async: false,
+                success: function(response) {
+                    if (current_stream_links_page_no + 1 == current_stream_links_page_no_last + 2) {
+                        current_stream_links_page_no = current_stream_links_page_no - 1;
+                        $('.exlinks-' + current_stream_links_page_no).remove();
+                    }
+                    // Process the response to get the page number or any other data
+                    // console.log('Page data:' + response);
+                    var parser = new DOMParser();
+                    var virtual_doc = parser.parseFromString(response, 'text/html');
+                    // var pager_number_container = virtual_doc.querySelector('#PagerAfter');
+
+                    // Get time as timestamp
+                    var current_time = new Date().getTime();
+
+                    // Prepend links to the top
+                    var content_html = '';
+                    $(virtual_doc).find('.Item-Body a').each(function() {
+                        var href = $(this).attr('href');
+                        var text = $(this).text().trim();
+                        if (
+                            !href.includes('/profile') && 
+                            !href.includes('#Comment')
+                        ) 
+                        {
+                            content_html += '<li><a href="' + href + '" target="_blank">' + text + '</a></li>';
+                        }
+                    });
+                    if (content_html === '') {
+                        content_html = '<li style="font-size: 9px;"><i>No links found on this page.</i></li>';
+                    }
+                    
+                    content_html = '<div class="exlinks-' + current_stream_links_page_no + '"><h3 style="padding: 0px; margin: 0px;">Extracted Links [Page ' + current_stream_links_page_no + ']</h3><div style="font-size: 9px;">' + new Date(current_time).toLocaleString() + '</div><ul>' + content_html + '</ul><hr /></div>';
+                    notsunny_right_sidebar_prepend(content_html);
+
+                    console.log("Page data received");
+                    current_stream_links_page_no++;
+                }
+            });
+            if (current_stream_links_page_no + 1 == current_stream_links_page_no_last + 2) {
+                last_page_checked = true;
+                break;
+            }
+        }
+        
+    }
+
+
 
     $(document).on('click', '#notsunny-extract-links', function() {
       var content_html = '';
@@ -114,16 +252,27 @@ $(document).ready(function (){
     });
 
     function notsunny_right_sidebar(content_html) {
-        var sidebar_html = '<div id="notsunny-right-sidebar" style="position:fixed; top:50px; right:0; width:300px; background-color:#fff; padding:20px; border-left:1px solid #ccc; z-index:1000;">';
-        sidebar_html += '<div>';
-        sidebar_html += '<button class="notsunny-button" id="notsunny-right-sidebar-close">Close</button>';
-        sidebar_html += '</div>';
-        sidebar_html += '<div>'
-        sidebar_html += content_html;
-        sidebar_html += '</div>';
+        notsunny_right_sidebar_setup()
+        $('#notsunny-right-sidebar .content_html').html(content_html);
+    }
 
-        sidebar_html += '</div>';
-        $('body').append(sidebar_html);
+    function notsunny_right_sidebar_setup() {
+        var sidebar_html = '';
+        if ($('#notsunny-right-sidebar').length == 0) {
+            sidebar_html = '<div id="notsunny-right-sidebar">';
+            sidebar_html += '<div>';
+            sidebar_html += '<button class="notsunny-button" id="notsunny-right-sidebar-close">Close</button>';
+            sidebar_html += '</div>';
+            sidebar_html += '<div style="margin-top: 10px;" class="content_html">'
+            sidebar_html += '';
+            sidebar_html += '</div>';
+            sidebar_html += '</div>';
+            $('body').append(sidebar_html);
+        }
+    }
+
+    function notsunny_right_sidebar_prepend(prepend_html) {
+        $('#notsunny-right-sidebar .content_html').prepend(prepend_html);
     }
 
     function notsunny_center_modal(content_html) {
