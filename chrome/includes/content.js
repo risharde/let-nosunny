@@ -194,7 +194,14 @@ $(document).ready(function (){
       $(document).find('.Item-Body a').each(function() {
         var href = $(this).attr('href');
         var text = $(this).text().trim();
-        if (!href.includes('/profile')) {
+        if (
+                            !href.includes('/profile') &&
+                            !href.includes('#Comment') &&
+                            !href.includes('Comment_') &&
+                            !href.includes('aff=') &&
+                            !href.includes('affid=') &&
+                            !href.includes('affiliate=')
+        ) {
           content_html += '<li><a href="' + href + '" target="_blank">' + text + '</a></li>';
         }
       });
